@@ -127,6 +127,35 @@ So a profile is shared by default and bespoke exactly where you say. Note: your 
 in each profile's `.claude.json` and are re-synced from main on launch, so MCP stays uniform;
 detaching other items doesn't change that.
 
+## Antigravity CLI (`agy`) profiles
+
+`agy-profiles.zsh` does the same for Google's Antigravity CLI. agy keeps its login in `~/.gemini` and has no config-folder setting, so each profile is a stand-in HOME:
+- Every item of your real HOME is symlinked in, so git, SSH, your shell config and `~/Git` work as usual.
+- `.gemini` is the profile's own: login, conversations and history stay separate.
+- Inside it, agy's settings, skills, agents, plugins, MCP servers and `GEMINI.md` link back to `~/.gemini`, so every account shares one setup.
+
+```sh
+source /path/to/agy-profiles.zsh   # in ~/.zshrc
+```
+
+```sh
+agy-profile-add work       # scaffold ~/.agy-profiles/work
+```
+
+```sh
+agp work                   # first run signs in with that Google account; later runs go straight in
+```
+
+```sh
+agy-profile-ls             # profiles and whether each has signed in
+```
+
+```sh
+agy-profile-rm work        # delete a profile (asks first)
+```
+
+Plain `agy` keeps using your main account. Set `AGY_PROFILES_DIR` (default `~/.agy-profiles`) or `AGY_PRIMARY_DIR` (default `~/.gemini`) before sourcing to change the folders.
+
 ## Configuration
 
 Set these in `~/.zshrc` **before** the `source` line:
