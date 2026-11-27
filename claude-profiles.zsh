@@ -254,3 +254,24 @@ claude-profile-doctor() {
       || printf 'profile  %-20s -> not logged in (run: claude-profile %s then /login)\n' "${d:t}" "${d:t}"
   done
 }
+
+# ---- tab completion: profile names (ccp is an alias, so it completes as claude-profile) ----
+# Needs compinit to have run first (oh-my-zsh does) — source this file after it.
+_claude_profile_complete() {
+  local -a profiles items; profiles=("$CLAUDE_PROFILES_DIR"/*(/N:t))
+  case "$service" in
+    claude-profile)
+      (( CURRENT == 2 )) && _describe -t profiles 'claude profile' profiles || _files ;;
+    claude-profile-sync|claude-profile-share-sessions)
+      (( CURRENT == 2 )) && { profiles+=(--all); _describe -t profiles 'claude profile' profiles; } ;;
+    claude-profile-detach|claude-profile-attach)
+      if (( CURRENT == 2 )); then _describe -t profiles 'claude profile' profiles
+      else
+        items=("${_CLAUDE_SHARED[@]}" "${_CLAUDE_SESSION_SHARED[@]}")
+        [ "$service" = claude-profile-detach ] && (( CURRENT == 3 )) && items+=(--empty)
+        _describe -t items 'shared item' items
+      fi ;;
+  esac
+}
+(( $+functions[compdef] )) && compdef _claude_profile_complete \
+  claude-profile claude-profile-sync claude-profile-share-sessions claude-profile-detach claude-profile-attach
