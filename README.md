@@ -156,6 +156,23 @@ agy-profile-rm work        # delete a profile (asks first)
 
 Plain `agy` keeps using your main account. Set `AGY_PROFILES_DIR` (default `~/.agy-profiles`) or `AGY_PRIMARY_DIR` (default `~/.gemini`) before sourcing to change the folders.
 
+## Moving to a new Mac
+
+Two scripts copy your Claude Code setup (`~/.claude`, every profile, `~/.claude.json`, MCP configs and session history) and a list of repos to another Mac over SSH. The other Mac must use the same username, so every absolute path stays valid. Logins are not copied (they live in the macOS Keychain); sign in again with `claude` and `ccp <name>`.
+
+- `migrate-to.sh <host>`: run on the old Mac to push.
+- `migrate-from.sh <host>`: run on the new Mac to pull. Run it once for repos and configs, then quit Claude and run `migrate-from.sh <host> --claude` from a plain Terminal for the Claude config.
+
+Both do a dry run first and ask before copying, and both skip caches, `node_modules`, `vendor` and logs. Re-running only sends what changed. Options: `--repos FILE`, `--with-ssh` (also copies `~/.ssh`), `--no-rebuild` (skips composer/npm/uv installs), `--dry-run`, `--yes`.
+
+Your repo list and extras go in `migrate.local.sh` (gitignored):
+
+```sh
+cp migrate.local.example.sh migrate.local.sh
+```
+
+Copied `.env` files may point at production: never migrate or seed databases from them on the new Mac.
+
 ## Configuration
 
 Set these in `~/.zshrc` **before** the `source` line:
